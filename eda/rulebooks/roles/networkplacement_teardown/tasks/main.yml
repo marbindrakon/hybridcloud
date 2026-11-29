@@ -217,7 +217,7 @@
                   # the platform project by the id recorded for it: this placement's record, else the gateway's
                   platformProjectId: >-
                     {{ ((fab_st.realization | default({}, true)).site | default({}, true)).projectId | default('', true)
-                       or ((((npd_gw.status | default({}, true)).site | default({}, true)).project | default({}, true)).id | default('', true) }}
+                       or (((npd_gw.status | default({}, true)).site | default({}, true)).project | default({}, true)).id | default('', true) }}
                   name: "{{ npd_site_network_name }}"
                   # found by the recorded ids or by the tag, never by that name; an earlier release's objects whose
                   # ids the status lost by their exact old name (hn<number>) in the platform project
