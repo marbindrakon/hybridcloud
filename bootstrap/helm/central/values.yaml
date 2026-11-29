@@ -3192,7 +3192,7 @@ shcClusterBaseServices:
       # design/P8-PLAN.md: the shared issuers AWS (and later other clouds) depend on, checked from outside central
       issuerProbe:
         enabled: true
-        issuers: [central, spire, services, iaas1, edge1]
+        issuers: [central, spire, services]
       # §11.1 dispatch re-drive (design/DELIVERY-HARDENING.md), now the shc-tenancy CronJob: redrive, the Entity
       # conditions ControllerAvailable / DeliveryStalled and the stored status.phase (phase.write true since the
       # legacy Running/Successful/Failure conditions were stripped); the CRs live on services
@@ -5204,42 +5204,6 @@ hybridsovereignPrimaryOperator:
           # zone) and shared with the environment's project. Atuin Designate (2026-10-17) schedules new zones into an
           # internal lab pool unless scope:public is set: public zones are served by ns1/ns0/ns2 via dns-master.
           dns: {mode: native, project: shc-tenant-dns, projectDomain: shc-tenants, zoneAttributes: {scope: public}}
-      rhoso-bm:
-        spec:
-          type: openstack
-          displayName: RHOSO bare metal (FR6, EVPN)
-          location: On-premises
-          credentialsRef: {vaultPath: cloudinfra/rhoso-bm}
-          openstack:
-            region: regionOne
-            projectDomain: shc-tenants
-            createProjectDomain: true
-            externalNetwork: public
-          # TENANT-DNS D0/D1: Designate on rhoso-bm (ns1/ns2.rhoso-bm.lab.signal9.gg); shc-tenant-dns holds the
-          # parent zone there; environment zones are delegated from the global zone
-          dns: {mode: native, project: shc-tenant-dns, projectDomain: shc-tenants}
-      iaas1:
-        spec:
-          type: openshift
-          displayName: iaas1 (OpenShift Virtualization)
-          location: On-premises
-          credentialsRef: {vaultPath: cloudinfra/iaas1}
-          openshift:
-            clusterRef: iaas1
-            storageClass: ocs-external-storagecluster-ceph-rbd
-            fabricCredentialsRef: {vaultPath: cloudinfra/iaas1-fabric}   # P7.3.2: write MSA (shc-automation)
-          dns: {mode: platform}   # CloudVirt zones held by the platform (TENANT-DNS D3)
-      edge1:
-        spec:
-          type: openshift
-          displayName: edge1 (OpenShift Virtualization, compact)
-          location: On-premises
-          credentialsRef: {vaultPath: cloudinfra/edge1}
-          openshift:
-            clusterRef: edge1
-            storageClass: ocs-external-storagecluster-ceph-rbd
-            fabricCredentialsRef: {vaultPath: cloudinfra/edge1-fabric}   # P7.3.2: write MSA (shc-automation)
-          dns: {mode: platform}
       # Billable (AWS us-east-2, owner account): brought into Git with its live spec verbatim (it had been applied
       # by hand). No keys anywhere: the jobs reach AWS through web identity (AssumeRole) per CloudAWS.
       aws-use2:
@@ -5278,30 +5242,6 @@ hybridsovereignPrimaryOperator:
               description: Border gateway trunk; one VLAN per circuit
           entityRefs: [{name: acme-corp}, {name: waynetech}]
     cloudGateways:
-      iaas1:
-        spec:
-          fabricRef: {name: lab}
-          cloudRef: {name: iaas1}
-          siteUnderlay:
-            vlan: 236
-            cidr: 172.18.236.0/24
-            addresses: [{node: bgw-1, address: 172.18.236.4}, {node: bgw-2, address: 172.18.236.5}]
-      edge1:
-        spec:
-          fabricRef: {name: lab}
-          cloudRef: {name: edge1}
-          siteUnderlay:
-            vlan: 239
-            cidr: 172.18.239.0/24
-            addresses: [{node: bgw-1, address: 172.18.239.4}, {node: bgw-2, address: 172.18.239.5}]
-      rhoso-bm:
-        spec:
-          fabricRef: {name: lab}
-          cloudRef: {name: rhoso-bm}
-          siteUnderlay:
-            vlan: 235
-            cidr: 172.18.235.0/24
-            addresses: [{node: bgw-1, address: 172.18.235.4}, {node: bgw-2, address: 172.18.235.5}]
       # 10-16 (owner): Atuin as an EVPN site - Neutron 2026.2 evpn + OVN ovn-evpn, hosts on VLAN 103 (osp1_tun) as RR
       # clients in AS 65010 like rhoso-bm (p7/atuin-gw/README.md)
       atuin:
