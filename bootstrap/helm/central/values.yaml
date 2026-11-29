@@ -546,12 +546,6 @@ oidcIssuer:
         # spokes through ACM (ManagedServiceAccount + cluster-proxy); each gets its issuer at install
         - name: services
           source: acm
-        - name: iaas1
-          source: acm
-        - name: edge1
-          source: acm
-        - name: edge2
-          source: acm
         # P8 SPIFFE spike: SPIRE's JWT-SVID issuer (SpireServer jwtIssuer https://oidc.shc.signal9.gg/spire)
         - name: spire
           source: url
@@ -2335,7 +2329,7 @@ iaasClusterDefaults:
 
 iaasClusters:
   iaas1:
-    enabled: true  # shc: P5 - installed 2026-10-11, registered in Argo, Vault mount kubernetes-iaas1
+    enabled: false  # shc: P5 - installed 2026-10-11, registered in Argo, Vault mount kubernetes-iaas1
     server: "https://api.iaas1.shc.signal9.gg:6443"
     cloudInfra:
       enabled: true  # P7.1: CloudInfrastructure iaas1 (central Vault cloudinfra/iaas1)
@@ -2361,7 +2355,7 @@ iaasClusters:
             - {name: iaas1-blade6, vtepIP: 172.18.236.16}
             - {name: iaas1-blade7, vtepIP: 172.18.236.17}
   edge1:
-    enabled: true  # shc: rebuilt 2026-10-12 as compact 3-node on the C6220 sleds (design EDGE1-C6220-BGW-PLAN); Argo + Vault kubernetes-edge1
+    enabled: false  # shc: rebuilt 2026-10-12 as compact 3-node on the C6220 sleds (design EDGE1-C6220-BGW-PLAN); Argo + Vault kubernetes-edge1
     server: "https://api.edge1.shc.signal9.gg:6443"
     cloudInfra:
       enabled: true  # P7.3 (owner 10-13: edge1 is the third fabric site): CloudInfrastructure edge1, central Vault cloudinfra/edge1
@@ -2393,7 +2387,7 @@ iaasClusters:
           range: 10.239.0.0/24
           mtu: 9000
   edge2:
-    enabled: true  # shc: 2026-10-20 single-node OpenShift on C6220 sled 4; Argo + Vault kubernetes-edge2
+    enabled: false  # shc: 2026-10-20 single-node OpenShift on C6220 sled 4; Argo + Vault kubernetes-edge2
     server: "https://api.edge2.shc.signal9.gg:6443"
     # Not a hybrid network fabric site: no fabric underlay, no CloudInfrastructure (cloudInfra) and no fabric
     # account (fabricAccess). Not a CloudVirt site either: no tenant sign-in client and no tenant DNS controller.
@@ -3849,7 +3843,7 @@ sovereignJobs:
         - name: REALM_NAME
           value: "sovereign-tenants"
         - name: KEYCLOAK_CLIENTS
-          value: '[{"realm":"sovereign-tenants","client_id":"openshift-iaas1","name":"OpenShift iaas1","redirect_uris":["https://oauth-openshift.apps.iaas1.shc.signal9.gg/oauth2callback/sovereign-tenants"],"vault_key":"clusters/iaas1/tenant-oidc","protocol_mappers":[{"name":"site-groups","protocol":"openid-connect","protocolMapper":"oidc-usermodel-client-role-mapper","config":{"usermodel.clientRoleMapping.clientId":"openshift-iaas1","claim.name":"groups","multivalued":"true","jsonType.label":"String","id.token.claim":"true","access.token.claim":"true","userinfo.token.claim":"true"}}],"direct_access_grants":false},{"realm":"sovereign-tenants","client_id":"openshift-edge1","name":"OpenShift edge1","redirect_uris":["https://oauth-openshift.apps.edge1.shc.signal9.gg/oauth2callback/sovereign-tenants"],"vault_key":"clusters/edge1/tenant-oidc","protocol_mappers":[{"name":"site-groups","protocol":"openid-connect","protocolMapper":"oidc-usermodel-client-role-mapper","config":{"usermodel.clientRoleMapping.clientId":"openshift-edge1","claim.name":"groups","multivalued":"true","jsonType.label":"String","id.token.claim":"true","access.token.claim":"true","userinfo.token.claim":"true"}}],"direct_access_grants":false},{"realm":"sovereign-tenants","client_id":"openstack-atuin","name":"OpenStack atuin","redirect_uris":["https://identity.atuin.signal9.gg/redirect_uri"],"vault_key":"cloudinfra/atuin-tenant-oidc","protocol_mappers":[{"name":"site-groups","protocol":"openid-connect","protocolMapper":"oidc-usermodel-client-role-mapper","config":{"usermodel.clientRoleMapping.clientId":"openstack-atuin","claim.name":"groups","multivalued":"true","jsonType.label":"String","id.token.claim":"true","access.token.claim":"true","userinfo.token.claim":"true"}}],"direct_access_grants":false}]'
+          value: '[{"realm":"sovereign-tenants","client_id":"openstack-atuin","name":"OpenStack atuin","redirect_uris":["https://identity.atuin.signal9.gg/redirect_uri"],"vault_key":"cloudinfra/atuin-tenant-oidc","protocol_mappers":[{"name":"site-groups","protocol":"openid-connect","protocolMapper":"oidc-usermodel-client-role-mapper","config":{"usermodel.clientRoleMapping.clientId":"openstack-atuin","claim.name":"groups","multivalued":"true","jsonType.label":"String","id.token.claim":"true","access.token.claim":"true","userinfo.token.claim":"true"}}],"direct_access_grants":false}]'
         - name: SECRETS_NAMESPACE
           value: "sovereign-cloud-jobs"
     vaultServicesInit:
@@ -4773,7 +4767,7 @@ teamOperator:
 # the platform clusters listed here may never carry its label (admission policy on central).
 acmTenantClusterSet:
   enabled: true
-  platformClusters: [services, iaas1, edge1, edge2]
+  platformClusters: [services]
 
 assignmentCentralRbac:
   enabled: true
